@@ -8,3 +8,6 @@ __pycache__/
 .codex/
 alerts_history.json
 arb_whale_history.json
+cloudflare-worker/node_modules/
+cloudflare-worker/.wrangler/
+cloudflare-worker/dist/

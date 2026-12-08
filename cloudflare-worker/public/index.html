@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News & Binance Spot Watchlist Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0e17;
+            --sidebar-color: #111522;
+            --card-color: rgba(22, 28, 45, 0.72);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f3f9;
+            --text-secondary: #8e9bb3;
+            --accent-primary: #00d2ff;
+            --accent-success: #00e676;
+            --accent-warning: #ffb300;
+            --accent-error: #ff1744;
+            --accent-purple: #ab47bc;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 10% 15%, rgba(0, 210, 255, 0.07) 0px, transparent 50%),
+                radial-gradient(at 90% 85%, rgba(171, 71, 188, 0.06) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 270px;
+            background-color: var(--sidebar-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 20px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 20;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 0 6px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0, 210, 255, 0.3);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .version-badge {
+            font-size: 0.7rem;
+            color: var(--accent-primary);
+            background: rgba(0, 210, 255, 0.12);
+            padding: 2px 7px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            margin-left: auto;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.93rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: left;
+            width: 100%;
+            font-family: var(--font-main);
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(0, 210, 255, 0.14) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border-left: 3px solid var(--accent-primary);
+            color: #fff;
+        }
+
+        .nav-item svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .nav-pill {
+            margin-left: auto;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .edge-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent-success);
+            font-weight: 600;
+        }
+
+        .edge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            box-shadow: 0 0 8px var(--accent-success);
+        }
+
+        /* Main content */
+        main {
+            margin-left: 270px;
+            flex-grow: 1;
+            padding: 36px 40px;
+            max-width: 1360px;
+            width: calc(100% - 270px);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .panel-card {
+            background-color: var(--card-color);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+            margin-bottom: 24px;
+        }
+
+        /* Summary bar */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--accent-primary);
+        }
+
+        .summary-card.warn::before { background: var(--accent-warning); }
+        .summary-card.danger::before { background: var(--accent-error); }
+        .summary-card.ok::before { background: var(--accent-success); }
+
+        .summary-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .summary-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+            text-decoration: none;
+            font-family: var(--font-main);
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: #0b0e17;
+            box-shadow: 0 4px 14px rgba(0, 210, 255, 0.22);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-success {
+            background-color: rgba(0, 230, 118, 0.15);
+            color: var(--accent-success);
+            border-color: rgba(0, 230, 118, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: rgba(0, 230, 118, 0.24);
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        thead th {
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.025);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-danger {
+            background: rgba(255, 23, 68, 0.16);
+            color: #ff5c7a;
+            border: 1px solid rgba(255, 23, 68, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(255, 179, 0, 0.16);
+            color: var(--accent-warning);
+            border: 1px solid rgba(255, 179, 0, 0.3);
+        }
+
+        .badge-success {
+            background: rgba(0, 230, 118, 0.14);
+            color: var(--accent-success);
+            border: 1px solid rgba(0, 230, 118, 0.28);
+        }
+
+        .badge-info {
+            background: rgba(0, 210, 255, 0.14);
+            color: var(--accent-primary);
+            border: 1px solid rgba(0, 210, 255, 0.28);
+        }
+
+        /* Guide callout */
+        .guide-box {
+            border-left: 4px solid var(--accent-warning);
+            background-color: rgba(255, 179, 0, 0.04);
+        }
+
+        .guide-box h3 {
+            font-size: 1.02rem;
+            color: var(--accent-warning);
+            margin-bottom: 10px;
+        }
+
+        .guide-box ul {
+            padding-left: 20px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            font-size: 0.88rem;
+        }
+
+        /* Watchlist Cards */
+        .watchlist-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .watchlist-card {
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            transition: var(--transition-smooth);
+        }
+
+        .watchlist-card:hover {
+            border-color: rgba(0, 210, 255, 0.28);
+        }
+
+        .watchlist-card.active-card {
+            border-color: rgba(0, 210, 255, 0.55);
+            box-shadow: 0 0 0 1px rgba(0, 210, 255, 0.18);
+        }
+
+        .watchlist-info {
+            flex: 1 1 360px;
+        }
+
+        .watchlist-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .watchlist-title {
+            font-size: 1.04rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .watchlist-desc {
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+
+        .watchlist-meta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .watchlist-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Preview Viewer */
+        .viewer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .viewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .viewer-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .code-box {
+            background-color: #080b12;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: #c9d4e8;
+            height: 380px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            background: #161d31;
+            border: 1px solid var(--accent-success);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            border-color: var(--accent-error);
+        }
+
+        /* Mobile / Tablet responsive */
+        @media (max-width: 960px) {
+            body {
+                flex-direction: column;
+            }
+            aside {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                height: auto;
+                padding: 14px 16px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .logo {
+                margin-bottom: 12px;
+            }
+            nav {
+                flex-direction: row;
+                overflow-x: auto;
+                gap: 6px;
+            }
+            .nav-item {
+                width: auto;
+                padding: 9px 12px;
+                white-space: nowrap;
+                border-left: none !important;
+            }
+            .nav-item.active {
+                border-color: rgba(0, 210, 255, 0.4);
+            }
+            .sidebar-footer {
+                display: none;
+            }
+            main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 16px 40px;
+            }
+            .viewer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="logo">
+            <div class="logo-icon">NB</div>
+            <div>
+                <div class="logo-text">News &amp; Spot Tools</div>
+            </div>
+            <span class="version-badge">v2.5.21</span>
+        </div>
+
+        <nav>
+            <button class="nav-item active" onclick="switchView('events-view', this)">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Lịch Tin Quan Trọng</span>
+                <span class="nav-pill" id="pill-events">-</span>
+            </button>
+
+            <button class="nav-item" onclick="switchView('delisting-view', this)">
+                <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>Lịch Delist Binance</span>
+                <span class="nav-pill" id="pill-delist">-</span>
+            </button>
+
+            <button class="nav-item" onclick="switchView('watchlists-view', this)">
+                <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>Watchlist Spot TV</span>
+                <span class="nav-pill">5</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="edge-status">
+                <span class="edge-dot"></span>
+                Cloudflare Workers Edge
+            </div>
+            <div>Worker: news-binance-tools</div>
+            <div>Múi giờ hiển thị: GMT+7 (VN)</div>
+        </div>
+    </aside>
+
+    <main>
+        <!-- TAB 1: Restricted Events -->
+        <section id="events-view" class="view-section active">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Lịch Tin Quan Trọng (Restricted Events)</h1>
+                    <p class="page-subtitle">Các tin tức kinh tế USD mức độ mạnh (High Impact) trong tuần này theo giờ Việt Nam (GMT+7).</p>
+                </div>
+                <button class="btn btn-primary" id="btn-refresh-events" onclick="fetchRestrictedEvents(true)">
+                    Làm mới lịch tin
+                </button>
+            </div>
+
+            <div class="summary-row">
+                <div class="summary-card">
+                    <div class="summary-label">Tổng tin USD High tuần này</div>
+                    <div class="summary-value" id="stat-events-total">--</div>
+                </div>
+                <div class="summary-card warn">
+                    <div class="summary-label">Sắp diễn ra</div>
+                    <div class="summary-value" id="stat-events-upcoming">--</div>
+                </div>
+                <div class="summary-card ok">
+                    <div class="summary-label">Đã công bố</div>
+                    <div class="summary-value" id="stat-events-done">--</div>
+                </div>
+            </div>
+
+            <div class="panel-card" style="padding: 0;">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Giờ (GMT+7)</th>
+                                <th>Tiền tệ</th>
+                                <th>Tên sự kiện</th>
+                                <th style="text-align: center;">Mức độ</th>
+                                <th>Dự báo</th>
+                                <th>Kỳ trước</th>
+                                <th style="text-align: center;">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-tbody">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 32px; color: var(--text-secondary);">
+                                    Đang tải lịch tin kinh tế tuần này...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-card guide-box">
+                <h3>⚠️ Lưu ý giao dịch tin tức (FTMO Standard ±2 phút)</h3>
+                <ul>
+                    <li>Áp dụng cho tài khoản <strong>FTMO Funded (Standard)</strong> (không áp dụng cho Challenge, Verification và Swing).</li>
+                    <li><strong>Cấm mở/đóng lệnh hoặc khớp lệnh chờ</strong> (bao gồm SL/TP) từ <strong>2 phút trước</strong> đến <strong>2 phút sau</strong> thời điểm tin công bố.</li>
+                    <li>Được phép giữ lệnh xuyên tin nếu lệnh mở trước thời điểm tin &gt; 2 phút và không khớp SL/TP trong khung 4 phút hạn chế.</li>
+                    <li>Sản phẩm ảnh hưởng khi ra tin USD: <strong>Các cặp Forex có USD, Vàng (XAUUSD), DXY và chỉ số Mỹ (US30, US100, US500, US2000)</strong>.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- TAB 2: Binance Delistings -->
+        <section id="delisting-view" class="view-section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Lịch Delist Binance Spot</h1>
+                    <p class="page-subtitle">Danh sách các đồng coin sắp bị hủy niêm yết (Delist) trên Binance theo thông báo chính thức (GMT+7).</p>
+                </div>
+                <button class="btn btn-primary" id="btn-refresh-delist" onclick="fetchDelistings(true)">
+                    Làm mới lịch Delist
+                </button>
+            </div>
+
+            <div class="panel-card" style="padding: 0;">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">STT</th>
+                                <th>Coin sắp bị Delist</th>
+                                <th>Thời gian Delist (GMT+7)</th>
+                                <th>Tiêu đề thông báo</th>
+                                <th style="text-align: center;">Link gốc</th>
+                            </tr>
+                        </thead>
+                        <tbody id="delisting-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 32px; color: var(--text-secondary);">
+                                    Đang tải thông báo Delist từ Binance...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Spot Watchlists for TradingView -->
+        <section id="watchlists-view" class="view-section">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Quét Watchlist TradingView (Binance Spot)</h1>
+                    <p class="page-subtitle">Quét trực tiếp dữ liệu từ Binance Spot API, xem trước, copy nhanh hoặc tải file <code>.txt</code> để import vào TradingView.</p>
+                </div>
+            </div>
+
+            <div class="watchlist-grid" id="watchlist-cards"></div>
+
+            <div class="panel-card" id="viewer-panel" style="display: none;">
+                <div class="viewer-grid">
+                    <div>
+                        <div class="viewer-header">
+                            <div class="viewer-title" id="viewer-log-title">Thống kê quét</div>
+                            <span class="badge badge-info" id="viewer-count-badge">0 cặp</span>
+                        </div>
+                        <div class="code-box" id="viewer-log-box">Chọn một bộ lọc để quét...</div>
+                    </div>
+
+                    <div>
+                        <div class="viewer-header">
+                            <div class="viewer-title" id="viewer-txt-title">Nội dung Watchlist (.txt)</div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-success" onclick="copyCurrentWatchlist()">Copy danh sách</button>
+                                <button class="btn btn-primary" onclick="downloadCurrentWatchlist()">Tải file .txt</button>
+                            </div>
+                        </div>
+                        <div class="code-box" id="viewer-content-box">Chọn một bộ lọc để quét...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        const WATCHLISTS = [
+            {
+                id: "All_coin_Binance",
+                title: "All Spot USDT (Binance)",
+                filename: "All_coin_binance.txt",
+                description: "Toàn bộ cặp giao dịch Spot USDT đang TRADING trên Binance, loại trừ leveraged tokens."
+            },
+            {
+                id: "All_coin_Binance_No_Monitoring",
+                title: "All Spot USDT (Bỏ nhãn Monitoring)",
+                filename: "All_coin_binance_no_monitoring.txt",
+                description: "Các cặp Spot USDT đang hoạt động và tự động loại bỏ các coin đang bị gắn tag Monitoring."
+            },
+            {
+                id: "1m_vol_watchlist",
+                title: "Spot Vol 24h ≥ $1,000,000",
+                filename: "1m_vol_watchlist.txt",
+                description: "Các cặp Spot USDT có khối lượng giao dịch 24 giờ đạt từ 1.000.000 USDT trở lên."
+            },
+            {
+                id: "Bid_Ask_Spread_Binance",
+                title: "Spot Bid/Ask Spread ≥ 0.5% (Vol ≥ $1M)",
+                filename: "Bid_Ask_Spread_Binance.txt",
+                description: "Các cặp Spot USDT có chênh lệch Ask/Bid từ 0.5% trở lên và thanh khoản 24h ≥ 1M USDT."
+            },
+            {
+                id: "USA_coin_Binance",
+                title: "USA Coins Spot (Binance)",
+                filename: "USA_coin_binance.txt",
+                description: "Danh sách các dự án crypto gốc Mỹ đang giao dịch Spot USDT trên Binance."
+            }
+        ];
+
+        const watchlistCache = {};
+        let activeWatchlistId = null;
+        let delistLoaded = false;
+        let toastTimer = null;
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            msgEl.textContent = message;
+            toast.classList.toggle("error", isError);
+            toast.classList.add("show");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        function switchView(viewId, buttonEl) {
+            document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+            document.getElementById(viewId).classList.add("active");
+            buttonEl.classList.add("active");
+
+            if (viewId === "delisting-view" && !delistLoaded) {
+                fetchDelistings(false);
+            }
+        }
+
+        // 1. Restricted Events
+        async function fetchRestrictedEvents(forceRefresh = false) {
+            const tbody = document.getElementById("events-tbody");
+            const btn = document.getElementById("btn-refresh-events");
+            btn.disabled = true;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-secondary);">Đang tải dữ liệu lịch sự kiện...</td></tr>`;
+
+            try {
+                const url = forceRefresh ? "/api/restricted_events?refresh=1" : "/api/restricted_events";
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || `HTTP ${res.status}`);
+                }
+                const events = await res.json();
+
+                const upcomingCount = events.filter((e) => e.is_upcoming).length;
+                document.getElementById("stat-events-total").textContent = String(events.length);
+                document.getElementById("stat-events-upcoming").textContent = String(upcomingCount);
+                document.getElementById("stat-events-done").textContent = String(events.length - upcomingCount);
+                document.getElementById("pill-events").textContent = String(upcomingCount);
+
+                if (!events.length) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-secondary);">Không có sự kiện USD High Impact nào trong tuần này.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = events
+                    .map((ev) => {
+                        const statusBadge = ev.is_upcoming
+                            ? `<span class="badge badge-warning">Sắp diễn ra</span>`
+                            : `<span class="badge badge-success">Đã diễn ra</span>`;
+                        return `
+                            <tr>
+                                <td style="font-weight: 500; white-space: nowrap;">${escapeHtml(ev.date)}</td>
+                                <td style="color: var(--accent-primary); font-weight: 600; white-space: nowrap;">${escapeHtml(ev.time)}</td>
+                                <td style="font-weight: 600;">${escapeHtml(ev.country)}</td>
+                                <td><strong>${escapeHtml(ev.title)}</strong></td>
+                                <td style="text-align: center;"><span class="badge badge-danger">${escapeHtml(ev.impact)}</span></td>
+                                <td style="color: var(--text-secondary);">${escapeHtml(ev.forecast || "-")}</td>
+                                <td style="color: var(--text-secondary);">${escapeHtml(ev.previous || "-")}</td>
+                                <td style="text-align: center;">${statusBadge}</td>
+                            </tr>
+                        `;
+                    })
+                    .join("");
+
+                if (forceRefresh) {
+                    showToast("Đã cập nhật lịch tin quan trọng!");
+                }
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--accent-error);">Không thể tải lịch sự kiện: ${escapeHtml(err.message)}</td></tr>`;
+                showToast("Lỗi tải lịch tin kinh tế", true);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 2. Binance Delisting Schedule (No AI)
+        async function fetchDelistings(forceRefresh = false) {
+            const tbody = document.getElementById("delisting-tbody");
+            const btn = document.getElementById("btn-refresh-delist");
+            btn.disabled = true;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-secondary);">Đang tải thông báo Delist từ Binance...</td></tr>`;
+
+            try {
+                const url = forceRefresh ? "/api/delisting?refresh=1" : "/api/delisting";
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || `HTTP ${res.status}`);
+                }
+                const items = await res.json();
+                delistLoaded = true;
+                document.getElementById("pill-delist").textContent = String(items.length);
+
+                if (!items.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-secondary);">Hiện chưa có thông báo coin nào sắp bị Delist trên Binance Spot.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items
+                    .map((item, idx) => {
+                        const badges = (item.coins || [])
+                            .map((c) => `<span class="badge badge-danger" style="margin: 2px 4px 2px 0;">${escapeHtml(c)}</span>`)
+                            .join("");
+                        return `
+                            <tr>
+                                <td style="color: var(--text-secondary); font-weight: 600;">#${idx + 1}</td>
+                                <td>${badges}</td>
+                                <td style="color: var(--accent-warning); font-weight: 600; white-space: nowrap;">🕒 ${escapeHtml(item.delist_time)}</td>
+                                <td style="color: var(--text-secondary); font-size: 0.85rem;">${escapeHtml(item.title)}</td>
+                                <td style="text-align: center;">
+                                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">
+                                        🌐 Xem gốc
+                                    </a>
+                                </td>
+                            </tr>
+                        `;
+                    })
+                    .join("");
+
+                if (forceRefresh) {
+                    showToast("Đã cập nhật lịch Delist Binance!");
+                }
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--accent-error);">Không thể tải danh sách Delist: ${escapeHtml(err.message)}</td></tr>`;
+                showToast("Lỗi tải lịch Delist Binance", true);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 3. Spot Watchlists
+        function renderWatchlistCards() {
+            const container = document.getElementById("watchlist-cards");
+            container.innerHTML = WATCHLISTS.map(
+                (w) => `
+                <div class="watchlist-card" id="card-${w.id}">
+                    <div class="watchlist-info">
+                        <div class="watchlist-title-row">
+                            <span class="watchlist-title">${escapeHtml(w.title)}</span>
+                            <span class="badge badge-info" id="badge-${w.id}" style="display:none;">0 cặp</span>
+                        </div>
+                        <div class="watchlist-desc">${escapeHtml(w.description)}</div>
+                        <div class="watchlist-meta">
+                            <span>File: ${escapeHtml(w.filename)}</span>
+                            <span id="meta-${w.id}">Chưa quét</span>
+                        </div>
+                    </div>
+                    <div class="watchlist-actions">
+                        <button class="btn btn-primary" id="btn-scan-${w.id}" onclick="scanWatchlist('${w.id}', true)">Quét &amp; Xem</button>
+                        <button class="btn btn-success" id="btn-copy-${w.id}" onclick="copyWatchlist('${w.id}')">Copy</button>
+                        <button class="btn btn-outline" onclick="downloadWatchlist('${w.id}')">Tải .txt</button>
+                    </div>
+                </div>
+            `
+            ).join("");
+        }
+
+        async function scanSpreadClientFallback() {
+            const base = "https://data-api.binance.vision";
+            const [exRes, t24Res, btRes] = await Promise.all([
+                fetch(base + "/api/v3/exchangeInfo"),
+                fetch(base + "/api/v3/ticker/24hr"),
+                fetch(base + "/api/v3/ticker/bookTicker")
+            ]);
+            if (!exRes.ok || !t24Res.ok || !btRes.ok) {
+                throw new Error("Trình duyệt không gọi được data-api.binance.vision");
+            }
+            const [exData, tickers, bookTickers] = await Promise.all([exRes.json(), t24Res.json(), btRes.json()]);
+            const leveraged = ["UPUSDT", "DOWNUSDT", "BULLUSDT", "BEARUSDT"];
+            const active = new Set();
+            for (const s of exData.symbols || []) {
+                const sym = s.symbol || "";
+                if (s.status === "TRADING" && sym.endsWith("USDT") && !leveraged.some((k) => sym.includes(k))) {
+                    active.add(sym);
+                }
+            }
+            const vols = new Map();
+            for (const t of tickers) {
+                const v = Number(t.quoteVolume || 0);
+                if (t.symbol && Number.isFinite(v)) vols.set(t.symbol, v);
+            }
+            const results = [];
+            let checked = 0, lowVol = 0, below = 0;
+            for (const bt of bookTickers) {
+                const sym = bt.symbol || "";
+                if (!active.has(sym)) continue;
+                checked++;
+                const qv = vols.get(sym) || 0;
+                if (qv < 1000000) { lowVol++; continue; }
+                const bid = Number(bt.bidPrice || 0), ask = Number(bt.askPrice || 0);
+                if (bid <= 0 || ask < bid) continue;
+                const spreadPct = ((ask - bid) / bid) * 100;
+                if (spreadPct >= 0.5) results.push({ symbol: sym, bid, ask, spreadPct, quoteVolume: qv });
+                else below++;
+            }
+            results.sort((a, b) => b.spreadPct - a.spreadPct || a.symbol.localeCompare(b.symbol));
+            const watchlist = results.map((r) => "BINANCE:" + r.symbol);
+            const nowStr = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) + " GMT+7";
+            const lines = [
+                "=== Spot Bid/Ask Spread >= 0.5% (Vol >= $1M) ===",
+                "Nguồn API: data-api.binance.vision (trực tiếp từ trình duyệt)",
+                "Cập nhật: " + nowStr,
+                "Đã kiểm tra: " + checked + " cặp Spot USDT",
+                "Số cặp đạt điều kiện: " + results.length,
+                "Dưới ngưỡng volume: " + lowVol,
+                "Dưới ngưỡng spread: " + below
+            ];
+            if (results.length > 0) {
+                lines.push("", "--- Top cặp có Spread cao nhất ---");
+                for (const item of results.slice(0, 20)) {
+                    lines.push("BINANCE:" + item.symbol + " | spread=" + item.spreadPct.toFixed(3) + "% | bid=" + item.bid + " ask=" + item.ask + " | vol24h=$" + Math.round(item.quoteVolume).toLocaleString("en-US"));
+                }
+            }
+            return {
+                id: "Bid_Ask_Spread_Binance",
+                title: "Spot Bid/Ask Spread ≥ 0.5% (Vol ≥ $1M)",
+                filename: "Bid_Ask_Spread_Binance.txt",
+                count: watchlist.length,
+                updated_at: nowStr,
+                source: "browser -> data-api.binance.vision",
+                content: watchlist.join("\n"),
+                summary_log: lines.join("\n")
+            };
+        }
+
+        async function scanWatchlist(id, forceRefresh = false) {
+            const scanBtn = document.getElementById(`btn-scan-${id}`);
+            const originalLabel = scanBtn.textContent;
+            scanBtn.disabled = true;
+            scanBtn.textContent = "Đang quét...";
+
+            const panel = document.getElementById("viewer-panel");
+            panel.style.display = "block";
+            document.getElementById("viewer-log-box").textContent = "Đang gọi Binance Spot API...";
+            document.getElementById("viewer-content-box").textContent = "Đang xử lý danh sách TradingView...";
+
+            try {
+                const url = forceRefresh
+                    ? `/api/watchlist/${encodeURIComponent(id)}?refresh=1`
+                    : `/api/watchlist/${encodeURIComponent(id)}`;
+                const res = await fetch(url);
+                let data;
+                if (res.ok) {
+                    data = await res.json();
+                } else if (id === "Bid_Ask_Spread_Binance") {
+                    data = await scanSpreadClientFallback();
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || `HTTP ${res.status}`);
+                }
+                watchlistCache[id] = data;
+                activeWatchlistId = id;
+
+                document.querySelectorAll(".watchlist-card").forEach((c) => c.classList.remove("active-card"));
+                document.getElementById(`card-${id}`)?.classList.add("active-card");
+
+                const badge = document.getElementById(`badge-${id}`);
+                badge.textContent = `${data.count} cặp`;
+                badge.style.display = "inline-flex";
+                document.getElementById(`meta-${id}`).textContent = `Cập nhật: ${data.updated_at}`;
+
+                document.getElementById("viewer-log-title").textContent = `Thống kê: ${data.title}`;
+                document.getElementById("viewer-txt-title").textContent = data.filename;
+                document.getElementById("viewer-count-badge").textContent = `${data.count} cặp`;
+                document.getElementById("viewer-log-box").textContent = data.summary_log;
+                document.getElementById("viewer-content-box").textContent =
+                    data.content || "(Không có cặp nào thỏa điều kiện ở thời điểm hiện tại)";
+
+                panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                showToast(`Đã quét xong ${data.title}: ${data.count} cặp!`);
+                return data;
+            } catch (err) {
+                document.getElementById("viewer-log-box").textContent = `Lỗi: ${err.message}`;
+                document.getElementById("viewer-content-box").textContent = "Không tải được danh sách watchlist.";
+                showToast(`Lỗi quét watchlist: ${err.message}`, true);
+                return null;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.textContent = originalLabel;
+            }
+        }
+
+        function triggerTextDownload(filename, content) {
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        async function downloadWatchlist(id) {
+            let data = watchlistCache[id];
+            if (!data) {
+                data = await scanWatchlist(id, false);
+            }
+            if (!data) return;
+            triggerTextDownload(data.filename, data.content || "");
+        }
+
+        async function copyWatchlist(id) {
+            let data = watchlistCache[id];
+            if (!data) {
+                data = await scanWatchlist(id, false);
+            }
+            if (!data || !data.content) {
+                showToast("Danh sách trống, không có gì để copy.", true);
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(data.content);
+                showToast(`Đã copy ${data.count} cặp (${data.filename}) vào clipboard!`);
+            } catch {
+                showToast("Trình duyệt không cho phép copy tự động.", true);
+            }
+        }
+
+        function copyCurrentWatchlist() {
+            if (!activeWatchlistId) {
+                showToast("Hãy quét một watchlist trước.", true);
+                return;
+            }
+            copyWatchlist(activeWatchlistId);
+        }
+
+        function downloadCurrentWatchlist() {
+            if (!activeWatchlistId) {
+                showToast("Hãy quét một watchlist trước.", true);
+                return;
+            }
+            downloadWatchlist(activeWatchlistId);
+        }
+
+        // Initial load
+        renderWatchlistCards();
+        fetchRestrictedEvents(false);
+        fetchDelistings(false);
+    </script>
+</body>
+</html>
