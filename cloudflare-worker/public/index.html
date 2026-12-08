@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>News & Binance Spot Watchlist Tools</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2.5.23">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -65,17 +66,22 @@
         }
 
         .logo-icon {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+            background: linear-gradient(135deg, #ff3b5c, #c6002b);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
             color: #fff;
-            box-shadow: 0 4px 14px rgba(0, 210, 255, 0.3);
+            box-shadow: 0 4px 14px rgba(255, 23, 68, 0.4);
             flex-shrink: 0;
+            overflow: hidden;
+        }
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .logo-text {
@@ -606,11 +612,13 @@
 <body>
     <aside>
         <div class="logo">
-            <div class="logo-icon">NB</div>
+            <div class="logo-icon">
+                <img src="/favicon.svg?v=2.5.23" alt="News Icon">
+            </div>
             <div>
                 <div class="logo-text">News &amp; Spot Tools</div>
             </div>
-            <span class="version-badge">v2.5.22</span>
+            <span class="version-badge">v2.5.23</span>
         </div>
 
         <nav>
