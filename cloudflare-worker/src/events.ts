@@ -1,5 +1,6 @@
 export interface RestrictedEvent {
   title: string;
+  tag: string;
   country: string;
   date: string;
   time: string;
@@ -36,8 +37,16 @@ interface RawTvResponse {
   result?: RawTvEvent[];
 }
 
+interface NormalizedMeta {
+  title: string;
+  tag: string;
+  priority: number;
+}
+
 interface GroupedItem {
   title: string;
+  tag: string;
+  priority: number;
   forecast: string;
   previous: string;
   date: string;
@@ -62,24 +71,121 @@ function formatVietnamDateTime(epochMs: number): { date: string; time: string } 
   };
 }
 
-function pickPrimaryEvent(events: GroupedItem[]): GroupedItem {
-  return (
-    events.find(
-      (ev) =>
-        ev.title.includes("Non-Farm") || ev.title.includes("Employment Change")
-    ) ??
-    events.find(
-      (ev) => ev.title.includes("CPI") || ev.title.includes("Inflation Rate")
-    ) ??
-    events.find(
-      (ev) =>
-        ev.title.includes("FOMC") ||
-        ev.title.includes("Federal Funds Rate") ||
-        ev.title.includes("Interest Rate")
-    ) ??
-    events.find((ev) => ev.title.includes("GDP")) ??
-    events[0]
-  );
+/**
+ * Filter strictly for FTMO USD Restricted Events and normalize event titles
+ * to concise FTMO / ForexFactory style names.
+ */
+function normalizeFtmoEvent(rawTitle: string): NormalizedMeta | null {
+  const t = rawTitle.trim();
+  const lower = t.toLowerCase();
+
+  // Exclude non-restricted noise that contains similar words
+  if (
+    lower.includes("mortgage") ||
+    lower.includes("reserve balances") ||
+    lower.includes("balance sheet") ||
+    lower.includes("cleveland") ||
+    lower.includes("ny fed") ||
+    lower.includes("adp") ||
+    lower.includes("nsa") ||
+    lower.includes("seasonally adjusted") ||
+    lower.includes("cpi-w") ||
+    lower.includes("projection -")
+  ) {
+    return null;
+  }
+
+  // FOMC / Fed Interest Rate
+  if (
+    lower === "interest rate" ||
+    lower.includes("federal funds rate") ||
+    lower.includes("fed interest rate decision")
+  ) {
+    return { title: "Federal Funds Rate", tag: "FOMC", priority: 1 };
+  }
+  if (lower.includes("fomc statement")) {
+    return { title: "FOMC Statement", tag: "FOMC", priority: 2 };
+  }
+  if (lower.includes("fomc press conference")) {
+    return { title: "FOMC Press Conference", tag: "FOMC", priority: 2 };
+  }
+  if (lower.includes("fomc") && lower.includes("minutes")) {
+    return { title: "FOMC Meeting Minutes", tag: "FOMC", priority: 2 };
+  }
+  if (lower.includes("fomc economic projections")) {
+    return { title: "FOMC Economic Projections", tag: "FOMC", priority: 3 };
+  }
+
+  // CPI
+  if (
+    lower.includes("core cpi m/m") ||
+    lower.includes("core inflation rate mom")
+  ) {
+    return { title: "Core CPI m/m", tag: "CPI", priority: 1 };
+  }
+  if (
+    lower === "cpi m/m" ||
+    lower.includes("inflation rate mom")
+  ) {
+    return { title: "CPI m/m", tag: "CPI", priority: 2 };
+  }
+  if (
+    lower === "cpi y/y" ||
+    (lower.includes("inflation rate yoy") && !lower.includes("core"))
+  ) {
+    return { title: "CPI y/y", tag: "CPI", priority: 3 };
+  }
+  if (
+    lower.includes("core cpi y/y") ||
+    lower.includes("core inflation rate yoy")
+  ) {
+    return { title: "Core CPI y/y", tag: "CPI", priority: 4 };
+  }
+
+  // NFP & Employment
+  if (
+    lower.includes("non-farm employment change") ||
+    lower.includes("non farm payrolls") ||
+    lower.includes("nonfarm payrolls")
+  ) {
+    return { title: "Non-Farm Payrolls", tag: "NFP", priority: 1 };
+  }
+  if (lower === "unemployment rate") {
+    return { title: "Unemployment Rate", tag: "NFP", priority: 2 };
+  }
+  if (
+    lower.includes("average hourly earnings m/m") ||
+    lower.includes("average hourly earnings mom")
+  ) {
+    return { title: "Average Hourly Earnings m/m", tag: "NFP", priority: 3 };
+  }
+
+  // GDP
+  if (
+    lower.includes("advance gdp") ||
+    lower.includes("gdp growth rate qoq") ||
+    lower === "gdp q/q"
+  ) {
+    return { title: "Advance GDP q/q", tag: "GDP", priority: 1 };
+  }
+
+  // Core PCE
+  if (
+    lower.includes("core pce price index m/m") ||
+    lower.includes("core pce price index mom")
+  ) {
+    return { title: "Core PCE m/m", tag: "PCE", priority: 1 };
+  }
+
+  // PPI
+  if (lower.includes("core ppi m/m") || lower.includes("core ppi mom")) {
+    return { title: "Core PPI m/m", tag: "PPI", priority: 1 };
+  }
+  if (lower === "ppi m/m" || lower === "ppi mom") {
+    return { title: "PPI m/m", tag: "PPI", priority: 2 };
+  }
+
+  return null;
 }
 
 function groupAndSort(
@@ -90,7 +196,9 @@ function groupAndSort(
   for (const item of items) {
     const existing = grouped.get(item.timestamp);
     if (existing) {
-      existing.push(item);
+      if (!existing.some((e) => e.title === item.title)) {
+        existing.push(item);
+      }
     } else {
       grouped.set(item.timestamp, [item]);
     }
@@ -98,38 +206,27 @@ function groupAndSort(
 
   const results: RestrictedEvent[] = [];
   for (const events of grouped.values()) {
-    if (events.length === 1) {
-      const ev = events[0];
-      results.push({
-        title: ev.title,
-        country: "USD",
-        date: ev.date,
-        time: ev.time,
-        impact: "High",
-        forecast: ev.forecast,
-        previous: ev.previous,
-        is_upcoming: ev.is_upcoming,
-        timestamp: ev.timestamp,
-        source,
-      });
-    } else {
-      const mainEv = pickPrimaryEvent(events);
-      const otherTitles = events
-        .filter((ev) => ev !== mainEv)
-        .map((ev) => ev.title);
-      results.push({
-        title: `${mainEv.title} (${otherTitles.join(", ")})`,
-        country: "USD",
-        date: mainEv.date,
-        time: mainEv.time,
-        impact: "High",
-        forecast: mainEv.forecast,
-        previous: mainEv.previous,
-        is_upcoming: mainEv.is_upcoming,
-        timestamp: mainEv.timestamp,
-        source,
-      });
-    }
+    events.sort((a, b) => a.priority - b.priority);
+    const mainEv = events[0];
+    const otherTitles = events.slice(1).map((ev) => ev.title);
+    const combinedTitle =
+      otherTitles.length > 0
+        ? `${mainEv.title} (${otherTitles.join(", ")})`
+        : mainEv.title;
+
+    results.push({
+      title: combinedTitle,
+      tag: mainEv.tag,
+      country: "USD",
+      date: mainEv.date,
+      time: mainEv.time,
+      impact: "High",
+      forecast: mainEv.forecast,
+      previous: mainEv.previous,
+      is_upcoming: mainEv.is_upcoming,
+      timestamp: mainEv.timestamp,
+      source,
+    });
   }
 
   results.sort((a, b) => a.timestamp - b.timestamp);
@@ -138,7 +235,7 @@ function groupAndSort(
 
 function getCurrentWeekRangeIso(): { from: string; to: string } {
   const now = new Date();
-  const day = now.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const day = now.getUTCDay();
   const diffToMonday = day === 0 ? -6 : 1 - day;
   const monday = new Date(
     Date.UTC(
@@ -194,13 +291,19 @@ async function fetchFromForexFactory(): Promise<RestrictedEvent[]> {
     if (raw.country !== "USD" || raw.impact !== "High" || !raw.date) {
       continue;
     }
+    const norm = normalizeFtmoEvent(raw.title ?? "");
+    if (!norm) {
+      continue;
+    }
     const epochMs = Date.parse(raw.date);
     if (Number.isNaN(epochMs)) {
       continue;
     }
     const { date, time } = formatVietnamDateTime(epochMs);
     items.push({
-      title: (raw.title ?? "").trim(),
+      title: norm.title,
+      tag: norm.tag,
+      priority: norm.priority,
       forecast: (raw.forecast ?? "").trim(),
       previous: (raw.previous ?? "").trim(),
       date,
@@ -244,13 +347,19 @@ async function fetchFromTradingView(): Promise<RestrictedEvent[]> {
     if (raw.country && raw.country !== "US") {
       continue;
     }
+    const norm = normalizeFtmoEvent(raw.title ?? "");
+    if (!norm) {
+      continue;
+    }
     const epochMs = Date.parse(raw.date);
     if (Number.isNaN(epochMs)) {
       continue;
     }
     const { date, time } = formatVietnamDateTime(epochMs);
     items.push({
-      title: (raw.title ?? "").trim(),
+      title: norm.title,
+      tag: norm.tag,
+      priority: norm.priority,
       forecast: formatTvMetric(raw.forecast, raw.unit),
       previous: formatTvMetric(raw.previous, raw.unit),
       date,

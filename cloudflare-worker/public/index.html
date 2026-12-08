@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>News & Binance Spot Watchlist Tools</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2.5.23">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2.5.24">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -408,6 +408,20 @@
             border: 1px solid rgba(0, 210, 255, 0.28);
         }
 
+        .badge-tag {
+            background: rgba(255, 23, 68, 0.2);
+            color: #ff6b86;
+            border: 1px solid rgba(255, 23, 68, 0.38);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            margin-right: 8px;
+        }
+        .badge-tag-fomc { background: rgba(255, 23, 68, 0.22); color: #ff5c7a; border-color: rgba(255, 23, 68, 0.45); }
+        .badge-tag-cpi { background: rgba(255, 179, 0, 0.2); color: #ffca28; border-color: rgba(255, 179, 0, 0.42); }
+        .badge-tag-nfp { background: rgba(171, 71, 188, 0.22); color: #ce93d8; border-color: rgba(171, 71, 188, 0.45); }
+        .badge-tag-gdp { background: rgba(0, 210, 255, 0.18); color: #40dcff; border-color: rgba(0, 210, 255, 0.4); }
+
         /* Guide callout */
         .guide-box {
             border-left: 4px solid var(--accent-warning);
@@ -613,12 +627,12 @@
     <aside>
         <div class="logo">
             <div class="logo-icon">
-                <img src="/favicon.svg?v=2.5.23" alt="News Icon">
+                <img src="/favicon.svg?v=2.5.24" alt="News Icon">
             </div>
             <div>
                 <div class="logo-text">News &amp; Spot Tools</div>
             </div>
-            <span class="version-badge">v2.5.23</span>
+            <span class="version-badge">v2.5.24</span>
         </div>
 
         <nav>
@@ -893,12 +907,16 @@
                         const statusBadge = ev.is_upcoming
                             ? `<span class="badge badge-warning">Sắp diễn ra</span>`
                             : `<span class="badge badge-success">Đã diễn ra</span>`;
+                        const tagSlug = (ev.tag || "").toLowerCase();
+                        const tagHtml = ev.tag
+                            ? `<span class="badge badge-tag badge-tag-${escapeHtml(tagSlug)}">${escapeHtml(ev.tag)}</span>`
+                            : "";
                         return `
                             <tr>
                                 <td style="font-weight: 500; white-space: nowrap;">${escapeHtml(ev.date)}</td>
                                 <td style="color: var(--accent-primary); font-weight: 600; white-space: nowrap;">${escapeHtml(ev.time)}</td>
                                 <td style="font-weight: 600;">${escapeHtml(ev.country)}</td>
-                                <td><strong>${escapeHtml(ev.title)}</strong></td>
+                                <td>${tagHtml}<strong>${escapeHtml(ev.title)}</strong></td>
                                 <td style="text-align: center;"><span class="badge badge-danger">${escapeHtml(ev.impact)}</span></td>
                                 <td style="color: var(--text-secondary);">${escapeHtml(ev.forecast || "-")}</td>
                                 <td style="color: var(--text-secondary);">${escapeHtml(ev.previous || "-")}</td>
