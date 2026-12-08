@@ -6,7 +6,7 @@ import {
 import { fetchDelistings } from "./delisting";
 import { fetchRestrictedEvents } from "./events";
 
-const APP_VERSION = "2.5.21";
+const APP_VERSION = "2.5.22";
 
 function jsonResponse(
   body: unknown,

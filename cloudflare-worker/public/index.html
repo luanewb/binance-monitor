@@ -610,7 +610,7 @@
             <div>
                 <div class="logo-text">News &amp; Spot Tools</div>
             </div>
-            <span class="version-badge">v2.5.21</span>
+            <span class="version-badge">v2.5.22</span>
         </div>
 
         <nav>
@@ -984,14 +984,24 @@
                         </div>
                     </div>
                     <div class="watchlist-actions">
-                        <button class="btn btn-primary" id="btn-scan-${w.id}" onclick="scanWatchlist('${w.id}', true)">Quét &amp; Xem</button>
-                        <button class="btn btn-success" id="btn-copy-${w.id}" onclick="copyWatchlist('${w.id}')">Copy</button>
-                        <button class="btn btn-outline" onclick="downloadWatchlist('${w.id}')">Tải .txt</button>
+                        <button class="btn btn-primary" id="btn-scan-${w.id}" data-action="scan" data-id="${w.id}">Quét &amp; Xem</button>
+                        <button class="btn btn-success" id="btn-copy-${w.id}" data-action="copy" data-id="${w.id}">Copy</button>
+                        <button class="btn btn-outline" data-action="download" data-id="${w.id}">Tải .txt</button>
                     </div>
                 </div>
             `
             ).join("");
         }
+
+        document.getElementById("watchlist-cards").addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            if (action === "scan") scanWatchlist(id, true);
+            else if (action === "copy") copyWatchlist(id);
+            else if (action === "download") downloadWatchlist(id);
+        });
 
         async function scanSpreadClientFallback() {
             const base = "https://data-api.binance.vision";
